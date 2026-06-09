@@ -1940,7 +1940,7 @@ const evaluateMutationsHand = (cards) => {
 const ErrorAlert = ({ errorMsg, setErrorMsg }) => {
   if (!errorMsg) return null;
   return (
-    <div className="fixed top-[3.5rem] left-1/2 transform -translate-x-1/2 bg-red-900/90 text-red-100 px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 z-[80] backdrop-blur-sm border border-red-500">
+    <div className="fixed top-16 left-1/2 transform -translate-x-1/2 bg-red-900/90 text-red-100 px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 z-[80] backdrop-blur-sm border border-red-500">
       <AlertCircle size={20} />
       <span>{errorMsg}</span>
       <button onClick={() => setErrorMsg('')} className="ml-4 text-red-300 hover:text-white">&times;</button>
@@ -4211,8 +4211,7 @@ export default function App() {
       >
         <ErrorAlert errorMsg={errorMsg} setErrorMsg={setErrorMsg} />
 
-        {/* Top Navigation & Notifications — top:48px чтобы не пересекаться с Gemini Canvas overlay (top-bar-actions / right-section) */}
-        <div className={`bg-zinc-900/80 border-b border-zinc-800 z-40 backdrop-blur-md fixed top-[3rem] w-full left-0 pointer-events-auto ${isChaosMode ? 'h-[5.25rem]' : 'h-14'}`}>
+        <div className={`bg-zinc-900/80 border-b border-zinc-800 z-40 backdrop-blur-md fixed top-0 w-full left-0 pointer-events-auto ${isChaosMode ? 'h-[5.25rem]' : 'h-14'}`}>
           <div className="p-3 flex justify-between items-center h-14">
             <div className="w-1/3 flex justify-start items-center gap-4">
               <button
@@ -4444,8 +4443,7 @@ export default function App() {
           <div className="text-[10px] tracking-widest font-bold uppercase">Лог игры</div>
         </button>
 
-        {/* Hand Rankings Panel — top:48px чтобы X-кнопка не блокировалась Gemini Canvas overlay */}
-        <div className={`fixed left-0 top-[3rem] bottom-0 w-72 sm:w-80 bg-zinc-900/95 border-r border-zinc-700/50 z-50 transform transition-transform duration-300 ease-in-out backdrop-blur-xl shadow-2xl ${showRankings ? 'translate-x-0 pointer-events-auto' : '-translate-x-full pointer-events-none'}`}>
+        <div className={`fixed left-0 ${isChaosMode ? 'top-[5.25rem]' : 'top-14'} bottom-0 w-72 sm:w-80 bg-zinc-900/95 border-r border-zinc-700/50 z-50 transform transition-transform duration-300 ease-in-out backdrop-blur-xl shadow-2xl ${showRankings ? 'translate-x-0 pointer-events-auto' : '-translate-x-full pointer-events-none'}`}>
           {(() => {
             const chaosRulePanel = isChaosMode ? roomData.chaosCurrentRule : null;
             const isRazzPanel = chaosRulePanel === 'razz';
@@ -4498,8 +4496,7 @@ export default function App() {
           })()}
         </div>
 
-        {/* Game Log Panel — top:48px чтобы X-кнопка не блокировалась Gemini Canvas overlay */}
-        <div className={`fixed right-0 top-[3rem] bottom-0 w-72 sm:w-80 bg-zinc-900/95 border-l border-zinc-700/50 z-50 transform transition-transform duration-300 ease-in-out backdrop-blur-xl shadow-2xl flex flex-col ${showLog ? 'translate-x-0 pointer-events-auto' : 'translate-x-full pointer-events-none'}`}>
+        <div className={`fixed right-0 ${isChaosMode ? 'top-[5.25rem]' : 'top-14'} bottom-0 w-72 sm:w-80 bg-zinc-900/95 border-l border-zinc-700/50 z-50 transform transition-transform duration-300 ease-in-out backdrop-blur-xl shadow-2xl flex flex-col ${showLog ? 'translate-x-0 pointer-events-auto' : 'translate-x-full pointer-events-none'}`}>
           <div className="p-4 border-b border-zinc-800 flex justify-between items-center">
             <h3 className="font-bold text-xl text-emerald-400">Лог игры</h3>
             <button onClick={() => setShowLog(false)} className="text-zinc-400 hover:text-white p-2 bg-zinc-800 rounded-full transition-colors z-10">&times;</button>
@@ -4521,7 +4518,7 @@ export default function App() {
           </div>
         </div>
 
-        <div className={`flex-1 w-full max-w-6xl mx-auto relative p-4 sm:p-12 ${isChaosMode ? 'mt-[8.5rem] sm:mt-[9rem]' : 'mt-[7rem] sm:mt-[7.5rem]'}`}>
+        <div className={`flex-1 w-full max-w-6xl mx-auto relative p-4 sm:p-12 ${isChaosMode ? 'mt-[5.25rem]' : 'mt-14'}`}>
 
           <div className="absolute inset-x-12 inset-y-28 sm:inset-x-32 sm:inset-y-28 bg-emerald-800 rounded-full border-[12px] sm:border-[24px] border-zinc-900 shadow-[inset_0_0_50px_rgba(0,0,0,0.5)] flex flex-col items-center justify-center">
 
@@ -4940,7 +4937,7 @@ export default function App() {
           })}
 
           {isWaiting && isHost && (
-            <div className={`absolute right-full mr-2 sm:mr-3 top-28 bottom-6 w-72 sm:w-80 ${feltPanel} rounded-2xl z-30 flex flex-col overflow-hidden pointer-events-auto`}>
+            <div className={`absolute right-full mr-2 sm:mr-3 top-16 bottom-6 w-72 sm:w-80 ${feltPanel} rounded-2xl z-30 flex flex-col overflow-hidden pointer-events-auto`}>
               <div className="px-4 py-3 border-b border-white/20 flex items-center gap-2 shrink-0">
                 <Spade size={16} className="text-white/90" />
                 <h3 className="font-semibold text-sm text-white">Колоды карт</h3>
@@ -4988,7 +4985,7 @@ export default function App() {
           )}
 
           {isWaiting && isHost && (
-            <div className={`absolute left-full ml-2 sm:ml-3 top-28 bottom-6 w-72 sm:w-80 ${feltPanel} rounded-2xl z-30 flex flex-col overflow-hidden pointer-events-auto`}>
+            <div className={`absolute left-full ml-2 sm:ml-3 top-16 bottom-6 w-72 sm:w-80 ${feltPanel} rounded-2xl z-30 flex flex-col overflow-hidden pointer-events-auto`}>
               <div className="px-4 py-3 border-b border-white/20 flex items-center gap-2 shrink-0">
                 <Settings size={16} className="text-white/90" />
                 <h3 className="font-semibold text-sm text-white">Настройки лобби</h3>

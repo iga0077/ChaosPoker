@@ -2,5 +2,7 @@ node_modules/
 dist/
 .env
 firebase.txt
+версии.txt
+идеи режимов.txt
 .DS_Store
 *.log
