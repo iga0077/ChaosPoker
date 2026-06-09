@@ -2,7 +2,10 @@ node_modules/
 dist/
 .env
 firebase.txt
+SETUP.md
 версии.txt
 идеи режимов.txt
+app.jsx
+canvas-app.jsx
 .DS_Store
 *.log

@@ -1426,17 +1426,17 @@ const getSeatConfig = (seatIndex, cardCount = 0) => {
       seatSide = 'left';
       break;
     case 3:
-      style = { top: '0%', left: '20%', transform: 'translate(-50%, 0)' };
+      style = { top: '8%', left: '20%', transform: 'translate(-50%, 0)' };
       cardsClass = "top-full left-1/2 -translate-x-1/2 mt-2";
       seatSide = 'top';
       break;
     case 4:
-      style = { top: '0%', left: '50%', transform: 'translate(-50%, 0)' };
+      style = { top: '8%', left: '50%', transform: 'translate(-50%, 0)' };
       cardsClass = "top-full left-1/2 -translate-x-1/2 mt-2";
       seatSide = 'top';
       break;
     case 5:
-      style = { top: '0%', right: '20%', transform: 'translate(50%, 0)' };
+      style = { top: '8%', right: '20%', transform: 'translate(50%, 0)' };
       cardsClass = "top-full left-1/2 -translate-x-1/2 mt-2";
       seatSide = 'top';
       break;
