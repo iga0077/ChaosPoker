@@ -2293,12 +2293,16 @@ const getAvatarPopupPlacement = (seatSide) => {
   return AVATAR_POPUP_POSITION.above;
 };
 
-const AvatarHoverPreview = ({ avatarUrl, name, seatSide, borderClass }) => (
+const AvatarHoverPreview = ({ avatarUrl, name, seatSide, borderClass, onHoverChange }) => (
   <div className="relative mb-1 shrink-0">
     <button
       type="button"
       className="group relative block rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/80"
       aria-label={`Аватар ${name}`}
+      onMouseEnter={() => onHoverChange?.(true)}
+      onMouseLeave={() => onHoverChange?.(false)}
+      onFocus={() => onHoverChange?.(true)}
+      onBlur={() => onHoverChange?.(false)}
     >
       <img
         src={avatarUrl}
@@ -2306,7 +2310,7 @@ const AvatarHoverPreview = ({ avatarUrl, name, seatSide, borderClass }) => (
         className={`w-10 h-10 rounded-full object-cover border-2 ${borderClass} bg-zinc-800`}
       />
       <div
-        className={`pointer-events-none absolute ${getAvatarPopupPlacement(seatSide)} z-[100] opacity-0 invisible scale-95 group-hover:opacity-100 group-hover:visible group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:visible group-focus-visible:scale-100 transition-all duration-200 ease-out`}
+        className={`pointer-events-none absolute ${getAvatarPopupPlacement(seatSide)} z-[200] opacity-0 invisible scale-95 group-hover:opacity-100 group-hover:visible group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:visible group-focus-visible:scale-100 transition-all duration-200 ease-out`}
       >
         <div className="rounded-2xl border-2 border-zinc-500 bg-zinc-900 p-1.5 shadow-2xl shadow-black/80">
           <img
@@ -2353,6 +2357,7 @@ export default function App() {
   const [cardScale, setCardScale] = useState(readStoredCardScale);
   const [showCardSettings, setShowCardSettings] = useState(false);
   const [cardPeekId, setCardPeekId] = useState(null);
+  const [avatarHoverSeat, setAvatarHoverSeat] = useState(null);
   const handleCardPeekChange = useCallback((id, peekId) => {
     if (id) {
       setCardPeekId(id);
@@ -3169,16 +3174,14 @@ export default function App() {
         }
         newCardDeckPool = [];
       } else if (shouldChangeDeck) {
-        const validPool = (newCardDeckPool || []).filter(id => enabledDeckIds.includes(id));
+        let validPool = (newCardDeckPool || []).filter(id => enabledDeckIds.includes(id));
         if (validPool.length === 0) {
-          const candidates = enabledDeckIds.filter(id => id !== newCardDeck);
-          newCardDeckPool = candidates.length > 0 ? candidates : [...enabledDeckIds];
-        } else {
-          newCardDeckPool = validPool;
+          validPool = enabledDeckIds.filter(id => id !== newCardDeck);
+          if (validPool.length === 0) validPool = [...enabledDeckIds];
         }
-        const deckIdx = Math.floor(Math.random() * newCardDeckPool.length);
-        const selectedDeck = newCardDeckPool[deckIdx];
-        newCardDeckPool = newCardDeckPool.filter(d => d !== selectedDeck);
+        const deckIdx = Math.floor(Math.random() * validPool.length);
+        const selectedDeck = validPool[deckIdx];
+        newCardDeckPool = validPool.filter(d => d !== selectedDeck);
         newCardDeck = selectedDeck;
         newCardLastDeckChange = newHandCount;
         const deckDef = getCardDeck(selectedDeck);
@@ -4211,7 +4214,7 @@ export default function App() {
       >
         <ErrorAlert errorMsg={errorMsg} setErrorMsg={setErrorMsg} />
 
-        <div className={`bg-zinc-900/80 border-b border-zinc-800 z-40 backdrop-blur-md fixed top-0 w-full left-0 pointer-events-auto ${isChaosMode ? 'h-[5.25rem]' : 'h-14'}`}>
+        <div className={`bg-zinc-900/80 border-b border-zinc-800 backdrop-blur-md fixed top-0 w-full left-0 pointer-events-auto ${showCardSettings ? 'z-[100]' : 'z-40'} ${isChaosMode ? 'h-[5.25rem]' : 'h-14'}`}>
           <div className="p-3 flex justify-between items-center h-14">
             <div className="w-1/3 flex justify-start items-center gap-4">
               <button
@@ -4272,7 +4275,12 @@ export default function App() {
                 <div className="relative">
                   <button
                     type="button"
-                    onClick={() => setShowCardSettings(v => !v)}
+                    onClick={() => {
+                      setShowCardSettings(v => {
+                        if (!v) setShowLog(false);
+                        return !v;
+                      });
+                    }}
                     className={`p-2 rounded-lg border transition-colors ${showCardSettings ? 'text-white bg-zinc-700 border-zinc-500' : 'text-zinc-400 hover:text-white border-zinc-700 bg-zinc-800/80 hover:bg-zinc-700'}`}
                     title="Размер карт"
                   >
@@ -4726,7 +4734,10 @@ export default function App() {
             const showHandLabel = handName && !p.folded && (canSeePlayerDice || (canSeeAllCards && !isDiceModePlayer)) && !isPineappleDiscardPick && !isDiceKeepPhase;
             const handCardPeekProps = { onPeekChange: handleCardPeekChange };
             const isHandPeekSeat = Boolean(cardPeekId?.startsWith(`hand:${seatIndex}:`));
-            const seatLayerZ = isHandPeekSeat ? 'z-[60]' : (isTurn ? 'z-30' : 'z-20');
+            const isAvatarHoverSeat = avatarHoverSeat === seatIndex;
+            const seatLayerZ = isAvatarHoverSeat ? 'z-[80]'
+              : isHandPeekSeat ? 'z-[60]'
+              : (isTurn ? 'z-30' : 'z-20');
 
             return (
               <div key={p.id} style={style} className={`absolute flex flex-col items-center transition-all overflow-visible ${p.folded ? 'opacity-50 grayscale' : ''} ${isTurn && !isHandPeekSeat ? 'scale-110' : ''} ${seatLayerZ}`}>
@@ -4919,6 +4930,7 @@ export default function App() {
                       name={p.name}
                       seatSide={seatSide}
                       borderClass={isTurn || isWinner ? (isWinner ? 'border-yellow-400' : pColors.border) : 'border-zinc-700'}
+                      onHoverChange={(hovered) => setAvatarHoverSeat(prev => (hovered ? seatIndex : (prev === seatIndex ? null : prev)))}
                     />
                     <div className={`font-bold text-sm truncate max-w-[90px] transition-colors duration-300 ${isWinner ? 'text-yellow-400' : pColors.text}`}>{p.name}</div>
                     <div className="text-emerald-400 text-xs font-mono">${p.chips}</div>
