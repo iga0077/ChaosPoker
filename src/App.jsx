@@ -450,11 +450,14 @@ const HEROINES_DECK_INDEX = (() => {
   return map;
 })();
 
+const BALATRO_DIAMOND_RANKS = ['A', '2', '3', '4', '5', '10', '6', '7', '8', '9', 'J', 'Q', 'K'];
+
 const BALATRO_DECK_INDEX = (() => {
   const map = {};
   let idx = 0;
   for (const suit of ['♠', '♥', '♣', '♦']) {
-    for (const rank of CARD_DECK_RANKS_FWD) map[`${suit}:${rank}`] = idx++;
+    const ranks = suit === '♦' ? BALATRO_DIAMOND_RANKS : CARD_DECK_RANKS_FWD;
+    for (const rank of ranks) map[`${suit}:${rank}`] = idx++;
   }
   return map;
 })();
@@ -475,6 +478,10 @@ const PORTAL_DECK_INDEX = (() => {
   for (const suit of ['♠', '♣', '♥', '♦']) {
     for (const rank of CARD_DECK_RANKS_FWD) map[`${suit}:${rank}`] = idx++;
   }
+  const clubsQ = map['♣:Q'];
+  const clubsK = map['♣:K'];
+  map['♣:Q'] = clubsK;
+  map['♣:K'] = clubsQ;
   map['🃏:JOKER'] = 69;
   return map;
 })();
@@ -2101,7 +2108,7 @@ const DndPlayerRole = ({ roleId, mimicClass, side = 'right' }) => {
 const PlayingCard = ({
   suit, rank, hidden = false, highlight = false, highlightBlue = false, index = 0,
   deckId = 'standard', animateDeal = true, dealSeed = 0,
-  peekId = null, onPeekChange = null,
+  peekId = null, onPeekChange = null, stackOrder = 0,
 }) => {
   const delay = index * 100;
   const highlightClass = highlightBlue
@@ -2184,7 +2191,8 @@ const PlayingCard = ({
 
   const hoverZoom = !hidden ? (
     <div
-      className={`${CARD_SIZE_CLASS} relative inline-block shrink-0 overflow-visible ${hovered ? 'z-50' : 'z-0'}`}
+      className={`${CARD_SIZE_CLASS} relative inline-block shrink-0 overflow-visible`}
+      style={{ zIndex: hovered ? 100 + stackOrder : stackOrder }}
       onMouseEnter={() => {
         setHovered(true);
         if (peekId) onPeekChange?.(peekId);
@@ -4275,12 +4283,7 @@ export default function App() {
                 <div className="relative">
                   <button
                     type="button"
-                    onClick={() => {
-                      setShowCardSettings(v => {
-                        if (!v) setShowLog(false);
-                        return !v;
-                      });
-                    }}
+                    onClick={() => setShowCardSettings(v => !v)}
                     className={`p-2 rounded-lg border transition-colors ${showCardSettings ? 'text-white bg-zinc-700 border-zinc-500' : 'text-zinc-400 hover:text-white border-zinc-700 bg-zinc-800/80 hover:bg-zinc-700'}`}
                     title="Размер карт"
                   >
@@ -4733,9 +4736,11 @@ export default function App() {
             }
             const showHandLabel = handName && !p.folded && (canSeePlayerDice || (canSeeAllCards && !isDiceModePlayer)) && !isPineappleDiscardPick && !isDiceKeepPhase;
             const handCardPeekProps = { onPeekChange: handleCardPeekChange };
+            const handStack = (i) => i + 1;
             const isHandPeekSeat = Boolean(cardPeekId?.startsWith(`hand:${seatIndex}:`));
             const isAvatarHoverSeat = avatarHoverSeat === seatIndex;
-            const seatLayerZ = isAvatarHoverSeat ? 'z-[80]'
+            const seatLayerZ = isAvatarHoverSeat ? 'z-[90]'
+              : isMe ? 'z-[75]'
               : isHandPeekSeat ? 'z-[60]'
               : (isTurn ? 'z-30' : 'z-20');
 
@@ -4816,7 +4821,7 @@ export default function App() {
                             className="relative rounded-lg ring-2 ring-teal-400/90 hover:ring-teal-300 hover:scale-105 transition-all animate-pulse"
                             title="Обменять эту карту со случайной у соперника"
                           >
-                            <PlayingCard deckId={activeCardDeck} dealSeed={handDealSeed} suit={c.suit} rank={c.rank} index={i} peekId={`hand:${seatIndex}:${i}`} {...handCardPeekProps} />
+                            <PlayingCard deckId={activeCardDeck} dealSeed={handDealSeed} suit={c.suit} rank={c.rank} index={i} stackOrder={handStack(i)} peekId={`hand:${seatIndex}:${i}`} {...handCardPeekProps} />
                           </button>
                         ))
                       ) : isPineappleDiscardPick ? (
@@ -4828,7 +4833,7 @@ export default function App() {
                             className="relative rounded-lg ring-2 ring-yellow-500/80 hover:ring-yellow-400 hover:scale-105 transition-all"
                             title="Сбросить эту карту"
                           >
-                            <PlayingCard deckId={activeCardDeck} dealSeed={handDealSeed} suit={c.suit} rank={c.rank} index={i} peekId={`hand:${seatIndex}:${i}`} {...handCardPeekProps} />
+                            <PlayingCard deckId={activeCardDeck} dealSeed={handDealSeed} suit={c.suit} rank={c.rank} index={i} stackOrder={handStack(i)} peekId={`hand:${seatIndex}:${i}`} {...handCardPeekProps} />
                           </button>
                         ))
                       ) : isDndAlchemistPick || isDndRoguePick || isDndDruidPick ? (
@@ -4850,7 +4855,7 @@ export default function App() {
                             }}
                             className="rounded-lg ring-2 ring-violet-400 hover:ring-violet-300 hover:scale-105 transition-all"
                           >
-                            <PlayingCard deckId={activeCardDeck} dealSeed={handDealSeed} suit={c.suit} rank={c.rankOverride || c.rank} index={i} peekId={`hand:${seatIndex}:${i}`} {...handCardPeekProps} />
+                            <PlayingCard deckId={activeCardDeck} dealSeed={handDealSeed} suit={c.suit} rank={c.rankOverride || c.rank} index={i} stackOrder={handStack(i)} peekId={`hand:${seatIndex}:${i}`} {...handCardPeekProps} />
                           </button>
                         ))
                       ) : canSeeAllCards ? (
@@ -4866,6 +4871,7 @@ export default function App() {
                               highlight={isWinningCardMain && !isWinningCardB2}
                               highlightBlue={isWinningCardB2}
                               index={i}
+                              stackOrder={handStack(i)}
                               peekId={`hand:${seatIndex}:${i}`}
                               {...handCardPeekProps}
                             />
@@ -4873,14 +4879,14 @@ export default function App() {
                         })
                       ) : bardPeekIdx >= 0 ? (
                         <>
-                          <PlayingCard deckId={activeCardDeck} dealSeed={handDealSeed} suit={p.cards[bardPeekIdx].suit} rank={p.cards[bardPeekIdx].rankOverride || p.cards[bardPeekIdx].rank} index={bardPeekIdx} peekId={`hand:${seatIndex}:${bardPeekIdx}`} {...handCardPeekProps} />
+                          <PlayingCard deckId={activeCardDeck} dealSeed={handDealSeed} suit={p.cards[bardPeekIdx].suit} rank={p.cards[bardPeekIdx].rankOverride || p.cards[bardPeekIdx].rank} index={bardPeekIdx} stackOrder={handStack(bardPeekIdx)} peekId={`hand:${seatIndex}:${bardPeekIdx}`} {...handCardPeekProps} />
                           {p.cards.map((_, i) => (
                             i !== bardPeekIdx ? <PlayingCard deckId={activeCardDeck} dealSeed={handDealSeed} key={i} hidden index={i} /> : null
                           ))}
                         </>
                       ) : isPeekMode && !isMe ? (
                         <>
-                          <PlayingCard deckId={activeCardDeck} dealSeed={handDealSeed} suit={p.cards[0].suit} rank={p.cards[0].rank} index={0} peekId={`hand:${seatIndex}:0`} {...handCardPeekProps} />
+                          <PlayingCard deckId={activeCardDeck} dealSeed={handDealSeed} suit={p.cards[0].suit} rank={p.cards[0].rank} index={0} stackOrder={handStack(0)} peekId={`hand:${seatIndex}:0`} {...handCardPeekProps} />
                           {p.cards.slice(1).map((_, i) => (
                             <PlayingCard deckId={activeCardDeck} dealSeed={handDealSeed} key={i + 1} hidden index={i + 1} />
                           ))}
@@ -4897,7 +4903,7 @@ export default function App() {
                 </div>
                 )}
 
-                <div className="relative inline-flex items-center justify-center pointer-events-auto z-10">
+                <div className="relative inline-flex items-center justify-center pointer-events-auto z-10 hover:z-[200] focus-within:z-[200]">
                   {isPlaying && infoAboveAvatar && (p.bet > 0 || showHandLabel) && (
                     <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-35 flex flex-col items-center gap-0.5 pointer-events-none">
                       {p.bet > 0 && (
